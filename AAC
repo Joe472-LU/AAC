@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f7f4">
+  <title>說說看 AAC｜圖像溝通板</title>
+  <style>
+    :root {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      color: #20332f;
+      background: #f3f7f4;
+      font-size: 18px;
+      line-height: 1.6;
+      --green: #216b58;
+      --mint: #e5f2e9;
+      --line: #d7e2da;
+      --muted: #576c63;
+      --shadow: 0 5px 18px #173b2c12;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      color: inherit;
+    }
+
+    button:focus-visible {
+      outline: 4px solid #c36b24;
+      outline-offset: 2px;
+    }
+
+    .skip {
+      position: absolute;
+      left: 12px;
+      top: -60px;
+      z-index: 9;
+      padding: 10px;
+      background: white;
+    }
+
+    .skip:focus { top: 10px; }
+
+    header {
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .top {
+      max-width: 1280px;
+      margin: auto;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--green);
+      font-size: 1.2rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      background: var(--mint);
+      font-size: 22px;
+    }
+
+    .top-note {
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .top-tools {
+      display: flex;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .small-btn {
+      padding: 8px 11px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      font-weight: 700;
+    }
+
+    .small-btn[aria-pressed="true"] {
+      background: var(--green);
+      color: #fff;
+    }
+
+    main {
+      max-width: 1280px;
+      margin: auto;
+      padding: 14px 18px 24px;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: 208px minmax(0, 1fr);
+      align-items: start;
+      gap: 14px;
+    }
+
+    .sidebar,
+    .workspace,
+    .report {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar { padding: 12px; }
+
+    .side-title {
+      margin: 3px 8px 10px;
+      color: var(--muted);
+      font-size: .9rem;
+      font-weight: 800;
+    }
+
+    .categories {
+      display: grid;
+      gap: 7px;
+    }
+
+    .category {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 54px;
+      padding: 9px 11px;
+      border: 1px solid transparent;
+      border-radius: 13px;
+      background: #f6f9f6;
+      text-align: left;
+      font-weight: 800;
+    }
+
+    .category span { font-size: 25px; }
+
+    .category[aria-pressed="true"] {
+      border-color: #92bea0;
+      background: #e5f2e9;
+      color: #174f3e;
+    }
+
+    .category:hover { border-color: #8fb89a; }
+
+    .support {
+      margin: 14px 4px 2px;
+      padding: 10px;
+      border-radius: 12px;
+      background: #fff8e8;
+      color: #5b5139;
+      font-size: .85rem;
+    }
+
+    .workspace {
+      min-height: calc(100vh - 100px);
+      padding: 14px;
+    }
+
+    .message-area {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      padding-bottom: 12px;
+      background: #fff;
+    }
+
+    .message-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+    }
+
+    .message-label strong { font-size: 1.05rem; }
+
+    .message-label span {
+      color: var(--muted);
+      font-size: .84rem;
+    }
+
+    .sentence {
+      display: flex;
+      align-items: center;
+      min-height: 84px;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 9px 11px;
+      border: 2px solid #b6cebb;
+      border-radius: 15px;
+      background: #f9fcf9;
+    }
+
+    .placeholder {
+      padding: 8px;
+      color: #75857b;
+    }
+
+    .token {
+      display: grid;
+      flex: 0 0 auto;
+      place-items: center;
+      min-width: 68px;
+      min-height: 62px;
+      padding: 5px 9px;
+      border: 1px solid #dce6df;
+      border-radius: 11px;
+      background: #fff;
+      font-weight: 800;
+    }
+
+    .token .emoji { font-size: 24px; }
+
+    .message-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .action {
+      min-height: 48px;
+      padding: 9px 15px;
+      border: 0;
+      border-radius: 12px;
+      font-weight: 900;
+    }
+
+    .say {
+      flex: 1;
+      background: var(--green);
+      color: #fff;
+    }
+
+    .undo { background: #e9f0ea; }
+
+    .clear {
+      background: #f7e8e5;
+      color: #713a33;
+    }
+
+    .quick-title {
+      margin: 11px 1px 7px;
+      color: #52685e;
+      font-size: .9rem;
+      font-weight: 800;
+    }
+
+    .quick-row {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 1px 1px 6px;
+    }
+
+    .quick {
+      flex: 0 0 auto;
+      padding: 8px 12px;
+      border: 1px solid #d8e4da;
+      border-radius: 999px;
+      background: #f4f8f4;
+      font-weight: 700;
+    }
+
+    .quick:hover { background: var(--mint); }
+
+    .grid-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 10px 2px 8px;
+    }
+
+    .grid-heading h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .grid-heading p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .87rem;
+    }
+
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(95px, 1fr));
+      gap: 9px;
+    }
+
+    .tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 110px;
+      gap: 3px;
+      padding: 8px;
+      border: 2px solid #dce6df;
+      border-radius: 15px;
+      background: #fff;
+      box-shadow: 0 2px 5px #173b2c08;
+      font-weight: 850;
+    }
+
+    .tile:hover {
+      border-color: #83ae8d;
+      background: #f3f9f3;
+    }
+
+    .tile:active { transform: scale(.98); }
+    .tile .emoji { font-size: 38px; line-height: 1.05; }
+    .tile .word { font-size: 1rem; }
+
+    .feedback {
+      min-height: 26px;
+      margin: 8px 2px 0;
+      color: var(--green);
+      font-size: .9rem;
+      font-weight: 700;
+    }
+
+    .footer-note {
+      margin: 10px 2px 0;
+      color: var(--muted);
+      font-size: .8rem;
+    }
+
+    .large { font-size: 21px; }
+    .large .tile { min-height: 125px; }
+
+    .calm *,
+    .calm *::before,
+    .calm *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    .report {
+      max-width: 960px;
+      margin: 0 auto 32px;
+      padding: 24px;
+    }
+
+    .report h1,
+    .report h2 { color: var(--green); }
+
+    .report h1 {
+      margin: 4px 0 8px;
+      color: #20332f;
+    }
+
+    .report h2 {
+      margin-top: 28px;
+      font-size: 1.3rem;
+    }
+
+    .report-note {
+      color: var(--muted);
+      font-size: .92rem;
+    }
+
+    @media (max-width: 850px) {
+      .board { grid-template-columns: 1fr; }
+      .sidebar { padding: 9px; }
+      .side-title { display: none; }
+      .categories {
+        display: flex;
+        overflow-x: auto;
+      }
+      .category {
+        flex: 0 0 auto;
+        min-height: 48px;
+      }
+      .support { display: none; }
+      .workspace { min-height: auto; }
+      .tiles { grid-template-columns: repeat(4, minmax(75px, 1fr)); }
+      .top-note { display: none; }
+    }
+
+    @media (max-width: 520px) {
+      main { padding: 9px; }
+      .top { padding: 8px 10px; }
+      .brand { font-size: 1.05rem; }
+      .workspace { padding: 10px; }
+      .sentence { min-height: 72px; }
+      .tiles {
+        grid-template-columns: repeat(3, minmax(72px, 1fr));
+        gap: 7px;
+      }
+      .tile {
+        min-height: 95px;
+        border-radius: 13px;
+      }
+      .tile .emoji { font-size: 32px; }
+      .grid-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .message-actions { gap: 6px; }
+      .action {
+        padding: 8px 9px;
+        font-size: .9rem;
+      }
+      .report { padding: 18px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#tiles">跳到溝通詞格</a>
+
+  <header>
+    <div class="top">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">💬</span>
+        說說看 AAC
+      </div>
+      <div class="top-note">點選圖像組成訊息，再按「說出來」。說、指、聽都算溝通。</div>
+      <div class="top-tools">
+        <button class="small-btn" id="sizeButton" type="button" aria-pressed="false">大字</button>
+        <button class="small-btn" id="calmButton" type="button" aria-pressed="false">安靜模式</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="board">
+      <aside class="sidebar" aria-label="詞格分類">
+        <div class="side-title">選擇溝通分類</div>
+        <nav class="categories" id="categories"></nav>
+        <div class="support">
+          <strong>小提醒</strong><br>
+          可以慢慢選。需要時請身邊信任的大人陪你一起說。
+        </div>
+      </aside>
+
+      <section class="workspace" aria-label="AAC 溝通板">
+        <div class="message-area">
+          <div class="message-label">
+            <strong id="messageTitle">我的訊息</strong>
+            <span id="messageCount">還沒有選詞</span>
+          </div>
+          <div class="sentence" id="sentence" role="list" aria-label="已選擇的訊息內容">
+            <span class="placeholder">點下面的圖像詞格，組成你想說的話</span>
+          </div>
+          <div class="message-actions">
+            <button class="action say" id="sayButton" type="button">🔊 說出來</button>
+            <button class="action undo" id="undoButton" type="button" aria-label="刪除最後一個詞">⌫ 刪除</button>
+            <button class="action clear" id="clearButton" type="button">清除</button>
+          </div>
+          <div class="quick-title">常用短句</div>
+          <div class="quick-row" id="quickRow" aria-label="常用短句"></div>
+        </div>
+
+        <div class="grid-heading">
+          <h2 id="categoryTitle">常用詞</h2>
+          <p id="categoryHint">點一下加入訊息；再按「說出來」聽語音。</p>
+        </div>
+        <div class="tiles" id="tiles" role="group" aria-label="溝通詞格"></div>
+        <p class="feedback" id="feedback" aria-live="polite"></p>
+        <p class="footer-note">語音播放需要瀏覽器支援。這個溝通板不會儲存訊息。</p>
+      </section>
+    </div>
+  </main>
+
+  <section class="report" aria-labelledby="projectReportTitle">
+    <p class="report-note">AI 輔助科技作品報告</p>
+    <h1 id="projectReportTitle">說說看 AAC：圖像溝通板</h1>
+    <p><strong>作者：</strong>＿＿＿＿＿＿（請填入姓名）</p>
+
+    <h2>製作理念：要解決什麼問題</h2>
+    <p>有些特教學生不容易用口語表達自己的需要、感受或想法，例如想喝水、想休息，或需要別人幫忙。當身邊的人不容易理解學生的意思，學生可能會感到挫折，也較難參與日常活動。本作品運用 AAC（輔助與替代溝通）的概念，讓學生透過圖像和文字選擇詞語、組成訊息，再用語音播放，提供口語以外的表達方式。實際使用時，應依學生的溝通能力、偏好和生活情境調整詞彙與圖像。</p>
+
+    <h2>作品功能</h2>
+    <ul>
+      <li>提供常用詞、需要、感受、人物、地點、動作、日常對話及安全求助等分類詞格。</li>
+      <li>點選圖像詞語，組合成自己想表達的訊息。</li>
+      <li>按「說出來」播放語音，也可使用喝水、上廁所、休息和求助等常用短句。</li>
+      <li>可刪除最後一個詞、移除訊息中的詞語，或清除訊息重新開始。</li>
+      <li>提供大字模式、安靜模式，以及鍵盤焦點提示和螢幕閱讀器訊息提示。</li>
+    </ul>
+
+    <h2>作品操作說明</h2>
+    <ol>
+      <li>從左側選擇溝通分類；手機畫面會將分類移至上方。</li>
+      <li>點選圖像詞格，將詞語加入上方訊息列；也可以直接選擇常用短句。</li>
+      <li>按「說出來」播放組好的訊息。</li>
+      <li>按「刪除」移除最後一個詞，或按「清除」重新組句；點訊息列中的詞語也能移除它。</li>
+      <li>按「大字」放大詞格，按「安靜模式」減少畫面動態效果。</li>
+    </ol>
+
+    <p class="report-note">語音功能需要瀏覽器支援語音合成。作品不會儲存學生選擇的訊息。使用時請留時間讓學生選擇與回應，並依個別需求調整詞彙。</p>
+
+    <h2>提示詞的討論過程</h2>
+    <ol>
+      <li><strong>提出需求：</strong>「請設計一個給特教學生使用的輔助科技作品，幫助不容易用口語表達的學生溝通。」</li>
+      <li><strong>確定作品形式：</strong>「請做一個 AAC 溝通板，使用圖像和繁體中文詞語，讓學生表達需要、感受、人物、地點和日常對話。」</li>
+      <li><strong>加入溝通功能：</strong>「加入訊息列，讓學生可以連續選詞組句，再按按鈕播放繁體中文語音，並提供常用短句。」</li>
+      <li><strong>考慮操作需求：</strong>「加入大字、安靜模式、刪除與清除功能，以及鍵盤焦點提示和螢幕閱讀器訊息提示。提醒使用者依學生個別需求調整詞彙。」</li>
+    </ol>
+
+    <p>透過逐步修訂提示詞，作品從圖像選詞板發展成可組合訊息、播放語音並調整畫面的溝通工具。AI 能協助整理想法與產生原型，但仍應和學生、教師及家長一起試用，確認詞語、圖像和操作方式是否合適。本作品是示範原型，不能取代個別化溝通評估或專業支持。</p>
+  </section>
+
+  <script>
+    const boards = [
+      {
+        id: "core",
+        label: "常用詞",
+        icon: "⭐",
+        hint: "先放最常用的詞，和不同情境都能搭配。",
+        items: [
+          ["🙋", "我"], ["👥", "你"], ["👨‍👩‍👧", "他／她"], ["✅", "要"],
+          ["🚫", "不要"], ["💬", "想"], ["👍", "喜歡"], ["👎", "不喜歡"],
+          ["🔄", "再"], ["⏸️", "停"], ["❓", "什麼"], ["📍", "這裡"],
+          ["👀", "看"], ["👂", "聽"], ["🗣️", "說"], ["🤝", "一起"],
+          ["⬆️", "更多"], ["⬇️", "好了"]
+        ]
+      },
+      {
+        id: "needs",
+        label: "我的需要",
+        icon: "🧃",
+        hint: "表達身體需要、請求協助或休息。",
+        items: [
+          ["🥤", "喝水"], ["🍽️", "吃東西"], ["🚻", "上廁所"], ["🛋️", "休息"],
+          ["🙋", "幫忙"], ["🧥", "穿外套"], ["🧻", "衛生紙"], ["🩹", "不舒服"],
+          ["🪑", "坐下"], ["🚪", "出去"], ["🏠", "回家"], ["🔁", "再一次"],
+          ["⏳", "等一下"], ["👐", "打開"], ["🔒", "關起來"], ["🧑‍🏫", "找老師"]
+        ]
+      },
+      {
+        id: "feelings",
+        label: "我的感受",
+        icon: "💛",
+        hint: "告訴別人你的感受，或你需要什麼。",
+        items: [
+          ["😊", "開心"], ["😢", "難過"], ["😠", "生氣"], ["😨", "害怕"],
+          ["😌", "平靜"], ["😴", "累了"], ["🤔", "不確定"], ["😣", "不舒服"],
+          ["💚", "喜歡"], ["💔", "不喜歡"], ["🛑", "太多了"], ["🤫", "太吵了"],
+          ["💡", "太亮了"], ["🧘", "想安靜"], ["🤗", "想要抱抱"], ["💬", "想說一說"]
+        ]
+      },
+      {
+        id: "people",
+        label: "人物",
+        icon: "🧑‍🤝‍🧑",
+        hint: "選擇你想說話或一起活動的人。",
+        items: [
+          ["👩", "媽媽"], ["👨", "爸爸"], ["👵", "阿嬤"], ["👴", "阿公"],
+          ["🧑", "家人"], ["🧒", "同學"], ["👩‍🏫", "老師"], ["🧑‍⚕️", "醫生"],
+          ["🧑‍🤝‍🧑", "朋友"], ["🧑‍💼", "店員"], ["🚌", "司機"], ["🙋", "我自己"]
+        ]
+      },
+      {
+        id: "places",
+        label: "地點",
+        icon: "📍",
+        hint: "選擇要去的地方或描述位置。",
+        items: [
+          ["🏠", "家裡"], ["🏫", "學校"], ["🚻", "廁所"], ["🍽️", "餐廳"],
+          ["🛒", "商店"], ["🏥", "醫院"], ["🛝", "操場"], ["📚", "圖書館"],
+          ["🚗", "車上"], ["🌳", "公園"], ["⬅️", "這邊"], ["➡️", "那邊"]
+        ]
+      },
+      {
+        id: "actions",
+        label: "動作",
+        icon: "🏃",
+        hint: "說說你想做什麼。",
+        items: [
+          ["🎮", "玩"], ["📖", "看書"], ["🍴", "吃"], ["🥤", "喝"],
+          ["🚶", "走"], ["🏃", "跑"], ["🪑", "坐"], ["🛌", "睡覺"],
+          ["🧼", "洗手"], ["🧩", "做"], ["📞", "打電話"], ["🗣️", "告訴"]
+        ]
+      },
+      {
+        id: "social",
+        label: "日常對話",
+        icon: "👋",
+        hint: "打招呼、加入遊戲、輪流和道別。",
+        items: [
+          ["👋", "你好"], ["🌅", "早安"], ["🙏", "請"], ["💛", "謝謝"],
+          ["🙇", "對不起"], ["👋", "再見"], ["🎲", "一起玩嗎？"], ["🔄", "輪到你"],
+          ["✋", "輪到我"], ["❔", "可以嗎？"], ["😊", "你還好嗎？"], ["💬", "我想加入"]
+        ]
+      },
+      {
+        id: "safety",
+        label: "求助與安全",
+        icon: "🆘",
+        hint: "遇到困難時，找信任的大人協助。",
+        items: [
+          ["🆘", "請幫幫我"], ["🧑‍🏫", "找老師"], ["👨‍👩‍👧", "找家人"], ["📞", "打電話"],
+          ["🛑", "我不安全"], ["🤕", "我受傷了"], ["❓", "我迷路了"], ["🙋", "請陪我"],
+          ["🪪", "我的聯絡卡"], ["🏢", "服務台"], ["✅", "我在這裡"], ["🚫", "不要跟他走"]
+        ]
+      }
+    ];
+
+    const phrases = [
+      ["👋", "你好"],
+      ["🥤", "我想喝水"],
+      ["🚻", "我想上廁所"],
+      ["🛋️", "我想休息"],
+      ["🙋", "請幫幫我"],
+      ["🛑", "我不喜歡這樣"],
+      ["🔁", "請再說一次"],
+      ["🎲", "我可以一起玩嗎？"],
+      ["🧑‍🏫", "我想找老師"],
+      ["💬", "我還沒準備好"]
+    ];
+
+    let current = "core";
+    let message = [];
+
+    const catEl = document.querySelector("#categories");
+    const tilesEl = document.querySelector("#tiles");
+
+    function addToken(emoji, text) {
+      message.push({ emoji, text });
+      renderMessage();
+      document.querySelector("#feedback").textContent =
+        `已加入「${text}」。可以繼續選詞，或按說出來。`;
+    }
+
+    function renderMessage() {
+      const box = document.querySelector("#sentence");
+      box.replaceChildren();
+
+      if (!message.length) {
+        const span = document.createElement("span");
+        span.className = "placeholder";
+        span.textContent = "點下面的圖像詞格，組成你想說的話";
+        box.append(span);
+        document.querySelector("#messageCount").textContent = "還沒有選詞";
+        return;
+      }
+
+      message.forEach((item, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "token";
+        button.setAttribute("role", "listitem");
+        button.setAttribute("aria-label", `第${index + 1}個詞：${item.text}`);
+        button.innerHTML =
+          `<span class="emoji" aria-hidden="true">${item.emoji}</span>` +
+          `<span>${item.text}</span>`;
+        button.addEventListener("click", () => {
+          message.splice(index, 1);
+          renderMessage();
+        });
+        box.append(button);
+      });
+
+      document.querySelector("#messageCount").textContent = `${message.length} 個詞`;
+    }
+
+    function renderBoard() {
+      const board = boards.find(item => item.id === current);
+      document.querySelector("#categoryTitle").textContent = board.label;
+      document.querySelector("#categoryHint").textContent = board.hint;
+      tilesEl.replaceChildren();
+
+      board.items.forEach(([emoji, text]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "tile";
+        button.setAttribute("aria-label", text);
+        button.innerHTML =
+          `<span class="emoji" aria-hidden="true">${emoji}</span>` +
+          `<span class="word">${text}</span>`;
+        button.addEventListener("click", () => addToken(emoji, text));
+        tilesEl.append(button);
+      });
+
+      document.querySelectorAll(".category").forEach(button => {
+        button.setAttribute(
+          "aria-pressed",
+          String(button.dataset.category === current)
+        );
+      });
+    }
+
+    boards.forEach(board => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "category";
+      button.dataset.category = board.id;
+      button.setAttribute("aria-pressed", String(board.id === current));
+      button.innerHTML =
+        `<span aria-hidden="true">${board.icon}</span>${board.label}`;
+      button.addEventListener("click", () => {
+        current = board.id;
+        renderBoard();
+      });
+      catEl.append(button);
+    });
+
+    phrases.forEach(([emoji, text]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "quick";
+      button.textContent = `${emoji} ${text}`;
+      button.addEventListener("click", () => {
+        message = [{ emoji, text }];
+        renderMessage();
+        document.querySelector("#feedback").textContent =
+          `已選擇常用短句：「${text}」。按說出來播放語音。`;
+      });
+      document.querySelector("#quickRow").append(button);
+    });
+
+    document.querySelector("#undoButton").addEventListener("click", () => {
+      message.pop();
+      renderMessage();
+      document.querySelector("#feedback").textContent =
+        message.length ? "已刪除最後一個詞。" : "訊息已清空。";
+    });
+
+    document.querySelector("#clearButton").addEventListener("click", () => {
+      message = [];
+      renderMessage();
+      document.querySelector("#feedback").textContent = "訊息已清空。";
+    });
+
+    document.querySelector("#sayButton").addEventListener("click", () => {
+      if (!message.length) {
+        document.querySelector("#feedback").textContent =
+          "先選一個詞或常用短句，再按說出來。";
+        return;
+      }
+
+      const text = message.map(item => item.text).join("，");
+
+      if (!window.speechSynthesis) {
+        document.querySelector("#feedback").textContent =
+          `你的訊息是：「${text}」。這個瀏覽器目前沒有語音播放功能。`;
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "zh-TW";
+      utterance.rate = 0.85;
+      window.speechSynthesis.speak(utterance);
+      document.querySelector("#feedback").textContent = `正在說：「${text}」`;
+    });
+
+    document.querySelector("#sizeButton").addEventListener("click", event => {
+      const enabled = document.body.classList.toggle("large");
+      event.currentTarget.setAttribute("aria-pressed", String(enabled));
+    });
+
+    document.querySelector("#calmButton").addEventListener("click", event => {
+      const enabled = document.body.classList.toggle("calm");
+      event.currentTarget.setAttribute("aria-pressed", String(enabled));
+    });
+
+    renderBoard();
+  </script>
+</body>
+</html>
